@@ -23,6 +23,25 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Prepare web assets directory (auto-fix www/)
+        run: |
+          mkdir -p www
+          if [ ! -f www/index.html ]; then
+            if [ -f index.html ]; then
+              cp index.html www/index.html
+            elif [ -f six_yao_app.html ]; then
+              cp six_yao_app.html www/index.html
+            elif [ -f WWW/index.html ]; then
+              cp WWW/index.html www/index.html
+            else
+              echo "ERROR: Could not find index.html or six_yao_app.html in repo root or www/."
+              echo "Current repository files:"
+              ls -la
+              exit 1
+            fi
+          fi
+          ls -la www/
+
       - name: Install Capacitor & generate Android project
         run: |
           npm init -y
@@ -34,7 +53,7 @@ jobs:
 
       - name: Accept Android SDK licenses
         run: |
-          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       - name: Build debug APK
         working-directory: android
